@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1f3864">
+<link rel="icon" href="data:,">
+<title>Spedizioni</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3f5f8,#101418);--card:light-dark(#fff,#1b2128);--ink:light-dark(#14181d,#e8ecf0);--muto:light-dark(#5f6b77,#9aa6b2);--linea:light-dark(#dde3ea,#2c343d);--blu:#1f3864;--blu2:light-dark(#2f5597,#8fb0ea);--verde:#1e7b34;--verdec:light-dark(#d8efdc,#173d22);--rosso:#c00000;--rossoc:light-dark(#f8d7d7,#4a1717);--arancio:#c55a11;--aranc:light-dark(#fde6d4,#4a2a12);--giallo:light-dark(#fff2cc,#4a3f12)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip;padding-bottom:76px}
+button{font:inherit;cursor:pointer}
+input,textarea{font:inherit;font-size:16px;color:inherit;background:var(--card);border:1px solid var(--linea);border-radius:10px;padding:10px 12px;width:100%}
+textarea{min-height:80px;resize:vertical}
+h2{font-size:18px;margin:16px 0 8px}
+.muto{color:var(--muto);font-size:14px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{position:sticky;top:0;z-index:5;background:var(--blu);color:#fff;padding:10px 14px;display:flex;align-items:center;gap:10px}
+header h1{margin:0;font-size:18px;flex:1}
+header .dati{font-size:12px;opacity:.85;text-align:right;line-height:1.25}
+#avviso{display:none;background:var(--aranc);color:var(--ink);padding:10px 14px;font-size:14px}
+main{padding:10px 12px;max-width:820px;margin:0 auto}
+</style>
+<header><h1 id="titolo">Spedizioni</h1><div class="dati" id="datidel">nessun dato</div></header>
+<div id="avviso"></div>
+<main id="vista"><p class="muto">Carico...</p></main>
+
+<style>
+nav{position:fixed;left:0;right:0;bottom:0;z-index:6;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:var(--card);border-top:1px solid var(--linea);padding-bottom:env(safe-area-inset-bottom)}
+nav a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 2px 9px;color:var(--muto);text-decoration:none;font-size:12px;font-weight:600;position:relative}
+nav a svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2}
+nav a.su{color:var(--blu2)}
+nav a b{position:absolute;top:4px;left:calc(50% + 6px);background:var(--rosso);color:#fff;border-radius:9px;font-size:11px;padding:0 5px;line-height:17px;min-width:17px;text-align:center}
+.tasto{display:block;width:100%;border:0;border-radius:12px;padding:13px 14px;background:var(--blu);color:#fff;font-weight:700;font-size:16px;text-align:center;margin:8px 0}
+.tasto.sec{background:light-dark(#e4e9f0,#2a333d);color:var(--ink)}
+.tasto.verde{background:var(--verde)}
+.tasto.rosso{background:var(--rosso)}
+.tasto:disabled{opacity:.5}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:4px 0 8px;scrollbar-width:none}
+.chips button{flex:none;border:1px solid var(--linea);background:var(--card);color:var(--ink);border-radius:20px;padding:7px 12px;font-size:14px;font-weight:600}
+.chips button.su{background:var(--blu);color:#fff;border-color:var(--blu)}
+.chips button.ritardo.su{background:var(--rosso);border-color:var(--rosso)}
+.card{background:var(--card);border:1px solid var(--linea);border-radius:12px;padding:10px 12px;margin:8px 0}
+.card.cl{cursor:pointer}
+.card.c0{border-left:5px solid var(--rosso)}
+.card.c1{border-left:5px solid #e0b000}
+.card.tutto{outline:3px solid var(--verde);outline-offset:-1px}
+.card.parte{outline:3px dashed var(--verde);outline-offset:-1px}
+.card .t{font-weight:700}
+.card .f{font-size:12px;color:var(--muto);font-style:italic;margin-top:2px}
+.riga{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.badge{display:inline-block;font-size:12px;font-weight:700;border-radius:8px;padding:1px 7px;background:light-dark(#e4e9f0,#2a333d);color:var(--ink);white-space:nowrap}
+.badge.ok{background:var(--verdec);color:light-dark(#0f3d1a,#bfe8c8)}
+.badge.no{background:var(--rossoc);color:light-dark(#6d0000,#ffc9c9)}
+.badge.ar{background:var(--aranc);color:light-dark(#5a2a05,#ffd9b8)}
+.giorno{margin:14px 0 4px;font-weight:800;font-size:15px;display:flex;gap:8px;align-items:center}
+.giorno.chiuso{color:var(--muto)}
+.meta{font-size:12px;font-weight:700;color:var(--muto);letter-spacing:.02em;margin:6px 0 0}
+.vuoto{color:var(--muto);font-size:14px;margin:4px 0 8px}
+dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;margin:6px 0}
+dt{color:var(--muto);font-size:14px}dd{margin:0;font-weight:600;overflow-wrap:anywhere}
+.campo{margin:12px 0}
+.campo label{display:block;font-size:14px;font-weight:700;margin-bottom:4px}
+.campo .ora{font-size:13px;color:var(--muto);margin-bottom:4px}
+.campo .ora b{color:var(--arancio)}
+.linea2{display:flex;gap:8px}
+.linea2>*{flex:1}
+.collo{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:2px 10px;align-items:center;padding:8px 2px;border-bottom:1px solid var(--linea);font-size:14px}
+.collo .n{font-weight:800;min-width:2.2em;text-align:right}
+.collo .d{overflow-wrap:anywhere}
+.collo .b{grid-column:2;font-size:12px;color:var(--muto);font-family:ui-monospace,Menlo,Consolas,monospace}
+.collo.adesso{background:light-dark(#fff2cc,#3d3410)}
+.collo.letto .n{color:var(--verde)}
+.esito{border-radius:12px;padding:12px;font-weight:700;margin:8px 0;min-height:48px}
+.esito.e1{background:var(--verdec)}.esito.e2{background:var(--aranc)}.esito.e3{background:var(--rossoc)}.esito.e0{background:light-dark(#e4e9f0,#2a333d)}
+.conti{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px 0}
+.conti div{background:var(--card);border:1px solid var(--linea);border-radius:12px;padding:8px;text-align:center}
+.conti b{display:block;font-size:24px;line-height:1.1}
+.conti span{font-size:12px;color:var(--muto)}
+.cam{position:relative;border-radius:12px;overflow:hidden;background:#000;display:none;aspect-ratio:4/3}
+.cam video{width:100%;height:100%;object-fit:cover;display:block}
+.cam .mira{position:absolute;left:8%;right:8%;top:38%;height:24%;border:3px solid rgba(255,255,255,.85);border-radius:10px;box-shadow:0 0 0 2000px rgba(0,0,0,.25)}
+.cam.lampo .mira{border-color:#3ddc6a}
+.cam.errore .mira{border-color:#ff4b4b}
+.cam .luce{position:absolute;right:8px;top:8px;border:0;border-radius:20px;background:rgba(0,0,0,.55);color:#fff;padding:6px 12px;font-size:14px;font-weight:700}
+.finestra{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center}
+.finestra>div{background:var(--card);width:100%;max-width:820px;border-radius:16px 16px 0 0;padding:16px;max-height:88vh;overflow:auto}
+.finestra h3{margin:0 0 8px;font-size:18px}
+.cerca-riga{display:flex;gap:8px;align-items:center}
+.cerca-riga input{flex:1}
+.piccolo{font-size:13px}
+.sezione{font-weight:800;margin:14px 0 2px;font-size:15px}
+</style>
+
+<nav id="menu">
+  <a href="#calendario" data-v="calendario"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Calendario</a>
+  <a href="#settimane" data-v="settimane"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Settimane</a>
+  <a href="#cerca" data-v="cerca"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>Cerca</a>
+  <a href="#barcode" data-v="barcode"><svg viewBox="0 0 24 24"><path d="M4 5v14M7 5v14M11 5v14M14 5v14M18 5v14M20 5v14"/></svg>Barcode</a>
+  <a href="#invia" data-v="invia"><svg viewBox="0 0 24 24"><path d="M4 12l16-8-6 16-3-7z"/></svg>Invia<b id="dainviare" hidden></b></a>
+</nav>
+
+<input type="file" id="file-dati" accept=".json,application/json,text/plain,*/*" hidden>
+
+<script>
+{
+"use strict";
+// ---------------------------------------------------------------------------------------------
+// Report spedizioni sul telefono (30/12/2026). I dati arrivano da DATI CELLULARE.json (lo scrive il programma a
+// ogni aggiornamento nella cartella OneDrive); letture e modifiche restano nel telefono finche' non si mandano al PC
+// con "Invia al PC" (un file DAL TELEFONO ... .txt nella stessa cartella).
+// ---------------------------------------------------------------------------------------------
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
+const CHIAVE = "spedizioni-telefono-v1";
+const NOMI_CAMPI = {spedizioniere: "Spedizioniere", data_ritiro: "Data di ritiro fissata", data_tassativo: "Data tassativo", note: "Note spedizione"};
+const CAMPI_DATA = ["data_ritiro", "data_tassativo"];
+
+let D = null;            // i dati del PC
+let F = {};              // campo -> posizione nella riga della marca
+let colliDi = [];        // per marca: le posizioni dei suoi colli
+let perBarcode = new Map();
+let S = {letture: [], modifiche: {}, inviati: [], aree: []};   // quello fatto sul telefono
+let memoriaOk = true;
+let lettura = null;      // la lettura aperta
+
+// ------------------------------------------------- memoria del telefono
+function salvaStato() {
+  try { localStorage.setItem(CHIAVE + "-stato", JSON.stringify(S)); } catch (e) { memoriaOk = false; avviso(); }
+  contaDaInviare();
+}
+function caricaStato() {
+  try {
+    const t = localStorage.getItem(CHIAVE + "-stato");
+    if (t) S = Object.assign({letture: [], modifiche: {}, inviati: [], aree: []}, JSON.parse(t));
+  } catch (e) { memoriaOk = false; }
+}
+function apriDb() {
+  return new Promise((ok, no) => {
+    if (!window.indexedDB) return no(new Error("niente IndexedDB"));
+    const r = indexedDB.open(CHIAVE, 1);
+    r.onupgradeneeded = () => r.result.createObjectStore("dati");
+    r.onsuccess = () => ok(r.result);
+    r.onerror = () => no(r.error);
+  });
+}
+async function salvaDati(testo) {
+  try {
+    const db = await apriDb();
+    await new Promise((ok, no) => { const t = db.transaction("dati", "readwrite"); t.objectStore("dati").put(testo, "ultimi"); t.oncomplete = ok; t.onerror = () => no(t.error); });
+  } catch (e) { memoriaOk = false; avviso(); }
+}
+async function leggiDati() {
+  try {
+    const db = await apriDb();
+    return await new Promise((ok, no) => { const r = db.transaction("dati").objectStore("dati").get("ultimi"); r.onsuccess = () => ok(r.result || null); r.onerror = () => no(r.error); });
+  } catch (e) { memoriaOk = false; return null; }
+}
+function avviso() {
+  const a = $("avviso");
+  if (!memoriaOk || location.protocol === "content:" || location.protocol === "file:") {
+    a.style.display = "block";
+    a.textContent = "Attenzione: aperta così la pagina non tiene i dati quando la chiudi. Aprila dal suo indirizzo web e manda al PC le letture prima di chiudere.";
+  } else a.style.display = "none";
+}
+
+// ------------------------------------------------- i dati del PC
+function usaDati(testo) {
+  const d = JSON.parse(testo);
+  if (!d || d.tipo !== "report spedizioni per il telefono") throw new Error("non è il file DATI CELLULARE");
+  D = d;
+  F = {};
+  D.campi.forEach((c, i) => F[c] = i);
+  colliDi = D.marche.map(() => []);
+  perBarcode = new Map();
+  D.colli.forEach((c, i) => { colliDi[c[0]].push(i); if (c[2]) perBarcode.set(c[2], i); });
+  riconcilia();
+  const q = new Date(D.creato);
+  $("datidel").innerHTML = "dati del " + esc(q.toLocaleDateString("it-IT", {day: "2-digit", month: "2-digit"})) + "<br>alle " + esc(q.toLocaleTimeString("it-IT", {hour: "2-digit", minute: "2-digit"}));
+}
+// quello che e' gia' arrivato nei report non serve piu' sul telefono
+function riconcilia() {
+  const creato = D.creato;
+  S.inviati = S.inviati.map(b => {
+    const letture = b.letture.filter(l => { const i = perBarcode.get(l.bc); return i != null && !D.colli[i][5]; });
+    const modifiche = b.modifiche.filter(m => { const i = indiceMarca(m.marca); return i != null && valoreDati(i, m.campo) !== m.dopo; });
+    return Object.assign(b, {letture, modifiche, vecchio: creato > b.q});
+  }).filter(b => b.letture.length || b.modifiche.length);
+  S.letture = S.letture.filter(l => { const i = perBarcode.get(l.bc); return i == null || !D.colli[i][5]; });
+  salvaStato();
+}
+let _indiceMarche = null;
+function indiceMarca(marca) {
+  if (!_indiceMarche || _indiceMarche.d !== D) { _indiceMarche = {d: D, m: new Map(D.marche.map((r, i) => [r[F.marca], i]))}; }
+  return _indiceMarche.m.get(marca);
+}
+const M = (i, campo) => D.marche[i][F[campo]];
+function valoreDati(i, campo) { return M(i, campo) || ""; }
+function valore(i, campo) { const m = S.modifiche[M(i, "marca") + "|" + campo]; return m ? m.dopo : valoreDati(i, campo); }
+function caricaFile() { $("file-dati").value = ""; $("file-dati").click(); }
+$("file-dati").addEventListener("change", async e => {
+  const f = e.target.files && e.target.files[0];
+  if (!f) return;
+  try {
+    const testo = await f.text();
+    usaDati(testo);
+    await salvaDati(testo);
+    vai(location.hash || "#calendario", true);
+    messaggio("Dati caricati: " + D.marche.length + " marche, " + D.colli.length + " colli.");
+  } catch (err) {
+    messaggio("Non riesco a usare questo file: " + err.message + ". Scegli DATI CELLULARE.json nella cartella del telefono.");
+  }
+});
+
+// ------------------------------------------------- letture
+function lettoDove(i) {          // "" non letto, se no la data/ora della lettura (dati, telefono o inviati)
+  const c = D.colli[i];
+  if (c[5]) return c[5];
+  const l = S.letture.find(x => x.bc === c[2]);
+  if (l) return l.q;
+  for (const b of S.inviati) { const x = b.letture.find(y => y.bc === c[2]); if (x) return x.q; }
+  return "";
+}
+function areaDi(i) {
+  const c = D.colli[i];
+  const l = S.letture.find(x => x.bc === c[2]);
+  if (l && l.a) return l.a;
+  for (const b of S.inviati) { const x = b.letture.find(y => y.bc === c[2]); if (x && x.a) return x.a; }
+  return c[6] || "";
+}
+function stato(i) {               // per contare
+  const c = D.colli[i];
+  if (!c[2]) return "senza";
+  if (lettoDove(i)) return "letto";
+  return c[4] ? "daleggere" : "non90";
+}
+function conti(indici) {
+  const o = {tot: 0, letto: 0, daleggere: 0, non90: 0};
+  for (const i of indici) { const s = stato(i); if (s === "senza") continue; o.tot++; o[s]++; }
+  return o;
+}
+function colliDelleMarche(marche) { return marche.flatMap(m => colliDi[m]); }
+function oraLocale(d) {
+  d = d || new Date();
+  const p = n => String(n).padStart(2, "0");
+  return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate()) + "T" + p(d.getHours()) + ":" + p(d.getMinutes()) + ":" + p(d.getSeconds());
+}
+const scriviOra = q => q ? q.slice(8, 10) + "/" + q.slice(5, 7) + " " + q.slice(11, 16) : "";
+function cifraControllo(s) {     // GS1 (ITF, EAN): la cifra di controllo delle cifre date
+  let t = 0;
+  for (let k = s.length - 1, w = 3; k >= 0; k--, w = 4 - w) t += (+s[k]) * w;
+  return (10 - t % 10) % 10;
+}
+// il barcode letto -> quello dei dati: il lettore del telefono legge anche la cifra di controllo finale dell'ITF
+function normalizza(grezzo) {
+  const s = String(grezzo || "").trim();
+  if (perBarcode.has(s)) return s;
+  const c = s.replace(/\D/g, "");
+  if (perBarcode.has(c)) return c;
+  if (c.length > 1 && cifraControllo(c.slice(0, -1)) === +c.slice(-1)) {
+    const senza = c.slice(0, -1);
+    if (perBarcode.has(senza)) return senza;
+    if (senza[0] === "0" && perBarcode.has(senza.slice(1))) return senza.slice(1);
+  }
+  if (c[0] === "0" && perBarcode.has(c.slice(1))) return c.slice(1);
+  return null;
+}
+
+// ------------------------------------------------- navigazione
+let vistaAttuale = "";
+function vai(h, sostituisci) {
+  if (sostituisci) history.replaceState(null, "", h); else if (location.hash !== h) history.pushState(null, "", h);
+  mostra();
+}
+window.addEventListener("hashchange", mostra);      // anche il tasto indietro del telefono
+function mostra() {
+  chiudiFinestra();
+  const h = (location.hash || "#calendario").slice(1);
+  const [v, arg] = h.split("-");
+  if (vistaAttuale === "lettura" && v !== "lettura") fermaCamera();
+  vistaAttuale = v;
+  document.querySelectorAll("nav a").forEach(a => a.classList.toggle("su", a.dataset.v === v || (v === "lettura" && a.dataset.v === "barcode") || (v === "marca" && a.dataset.v === (ultimaLista || "settimane"))));
+  if (!D && v !== "invia") return vistaSenzaDati();
+  window.scrollTo(0, 0);
+  ({calendario: vistaCalendario, settimane: vistaSettimane, sett: vistaSettimana, cerca: vistaCerca, barcode: vistaBarcode,
+    invia: vistaInvia, marca: vistaMarca, lettura: vistaLettura}[v] || vistaCalendario)(arg);
+}
+let ultimaLista = "settimane";
+function titolo(t) { $("titolo").textContent = t; }
+
+function vistaSenzaDati() {
+  titolo("Spedizioni");
+  $("vista").innerHTML = `<h2>Carica i dati</h2>
+    <p>Scegli il file <b>DATI CELLULARE.json</b> nella cartella del telefono (OneDrive): lo scrive il programma a ogni aggiornamento.</p>
+    <button class="tasto" id="b-carica">Carica i dati</button>
+    <p class="muto">Poi resta nel telefono: dopo ogni Aggiorna database lo ricarichi da Invia &gt; Aggiorna i dati.</p>`;
+  $("b-carica").onclick = caricaFile;
+}
+
+// ------------------------------------------------- calendario
+let pezzoScelto = null;
+function vistaCalendario() {
+  titolo("Calendario");
+  const pezzi = D.calendario;
+  if (pezzoScelto == null || pezzoScelto >= pezzi.length) {
+    const k = pezzi.findIndex(p => p.corrente);
+    pezzoScelto = k >= 0 ? k : 0;
+  }
+  const p = pezzi[pezzoScelto];
+  let h = `<div class="chips" id="pezzi">` + pezzi.map((x, k) => `<button data-k="${k}" class="${k === pezzoScelto ? "su" : ""} ${x.ritardo ? "ritardo" : ""}">${esc(x.ritardo ? "In ritardo" : "Sett. " + x.sett)}${x.corrente ? " ·  oggi" : ""}</button>`).join("") + `</div>`;
+  if (p.ritardo) h += `<p class="muto">Data o settimana già passate: da rimettere in calendario.</p>`;
+  for (const g of p.giorni) {
+    const vuoto = !g.M.length && !g.P.length;
+    if (vuoto && g.s) { h += `<div class="giorno chiuso">${esc(g.e)} <span class="badge">${esc(g.s)}</span></div>`; continue; }
+    h += `<div class="giorno ${g.s ? "chiuso" : ""}">${esc(g.e)}${g.s ? ` <span class="badge">${esc(g.s)}</span>` : ""}${g.d === D.oggi ? ` <span class="badge ok">OGGI</span>` : ""}</div>`;
+    for (const [meta, celle] of [["Mattino", g.M], ["Pomeriggio", g.P]]) {
+      if (!celle.length) continue;
+      h += `<div class="meta">${meta.toUpperCase()}</div>`;
+      celle.forEach((c, j) => { h += cellaCal(c, `${pezzoScelto}.${p.giorni.indexOf(g)}.${meta[0]}.${j}`); });
+    }
+    if (vuoto) h += `<div class="vuoto">niente</div>`;
+  }
+  $("vista").innerHTML = h;
+  $("pezzi").querySelector(".su")?.scrollIntoView({inline: "center", block: "nearest"});
+  $("pezzi").onclick = e => { const b = e.target.closest("button"); if (b) { pezzoScelto = +b.dataset.k; vistaCalendario(); } };
+  $("vista").querySelectorAll(".card.cl").forEach(el => el.onclick = () => apriCella(el.dataset.c));
+}
+function cellaCal(c, id) {
+  const k = conti(colliDelleMarche(c.m));
+  const classe = k.tot && k.letto >= k.tot ? "tutto" : k.letto ? "parte" : "";
+  const perRif = {};
+  c.m.forEach(i => (perRif[M(i, "riferimento") || "SENZA RIFERIMENTO"] = perRif[M(i, "riferimento") || "SENZA RIFERIMENTO"] || []).push(i));
+  const righe = Object.keys(perRif).sort().map(r => `<div class="piccolo">${esc(r)}: ${perRif[r].map(i => esc(M(i, "marca")) + " (" + esc(M(i, "sett")) + ", " + esc(M(i, "avanzamento")) + "%)").join(", ")}</div>`).join("");
+  return `<div class="card cl c${c.c} ${classe}" data-c="${id}"><div class="riga"><span class="t">${esc(c.t)}</span>${k.tot ? `<span class="badge ${classe ? "ok" : ""}">${k.letto}/${k.tot}</span>` : ""}</div>${righe}<div class="f">${esc(c.f)}</div></div>`;
+}
+function cellaDaId(id) {
+  const [p, g, m, j] = id.split(".");
+  const giorno = D.calendario[+p].giorni[+g];
+  return {cella: (m === "M" ? giorno.M : giorno.P)[+j], nome: (D.calendario[+p].ritardo ? "IN RITARDO · " : "") + giorno.e + (m === "M" ? " mattino" : " pomeriggio")};
+}
+function apriCella(id) {
+  const {cella, nome} = cellaDaId(id);
+  const k = conti(colliDelleMarche(cella.m));
+  finestra(`<h3>${esc(cella.t)}</h3><p class="muto">${esc(nome)} · ${k.letto} letti su ${k.tot} colli · ${k.daleggere} da leggere · ${k.non90} non a 90</p>
+    <button class="tasto verde" id="f-leggi">Leggi i barcode</button>
+    ${cella.m.map(i => elementoMarca(i)).join("")}
+    <button class="tasto sec" id="f-chiudi">Chiudi</button>`);
+  $("f-leggi").onclick = () => apriLettura({nome: "CALENDARIO: " + cella.t + " · " + nome, marche: cella.m});
+  $("f-chiudi").onclick = chiudiFinestra;
+  document.querySelectorAll(".finestra .card.cl").forEach(el => el.onclick = () => { ultimaLista = "calendario"; vai("#marca-" + el.dataset.i); });
+}
+function elementoMarca(i) {
+  const k = conti(colliDi[i]);
+  const mod = Object.keys(NOMI_CAMPI).some(c => S.modifiche[M(i, "marca") + "|" + c]);
+  const col = M(i, "colore") === "R" ? "c0" : M(i, "colore") === "G" ? "c1" : "";
+  return `<div class="card cl ${col}" data-i="${i}"><div class="riga"><span class="t">${esc(M(i, "marca"))}${M(i, "subito") ? ` <span class="badge ar">${esc(M(i, "subito"))}</span>` : ""}</span><span class="badge ${M(i, "avanzamento") >= 100 ? "ok" : ""}">${esc(M(i, "avanzamento"))}%</span></div>
+    <div class="piccolo">${esc(M(i, "rag_soc"))} · ${esc(M(i, "riferimento"))}</div>
+    <div class="piccolo muto">sett. ${esc(M(i, "sett"))}${M(i, "settimana_carico") ? " · carico " + esc(M(i, "settimana_carico")) : ""}${valore(i, "data_ritiro") ? " · ritiro " + esc(valore(i, "data_ritiro")) : ""}${valore(i, "data_tassativo") ? " · tassativo " + esc(valore(i, "data_tassativo")) : ""}${k.tot ? " · letti " + k.letto + "/" + k.tot : ""}${mod ? ` · <b style="color:var(--arancio)">modifiche da inviare</b>` : ""}</div></div>`;
+}
+
+// ------------------------------------------------- settimane
+function vistaSettimane() {
+  titolo("Settimane");
+  ultimaLista = "settimane";
+  const per = new Map();
+  D.marche.forEach((r, i) => { const s = r[F.sett] || "senza"; if (!per.has(s)) per.set(s, []); per.get(s).push(i); });
+  const chiave = s => s === "senza" ? "9999" : s.slice(3) + s.slice(0, 2);
+  const sett = [...per.keys()].sort((a, b) => chiave(a).localeCompare(chiave(b)));
+  $("vista").innerHTML = `<p class="muto">I fogli del report spedizioni: la settimana della marca.</p>` + sett.map(s => {
+    const m = per.get(s), pronte = m.filter(i => M(i, "avanzamento") >= 100).length;
+    const passata = s !== "senza" && chiave(s) < chiave(D.corrente);
+    return `<div class="card cl" data-s="${esc(s)}"><div class="riga"><span class="t">${s === "senza" ? "Senza settimana" : "Sett " + esc(s)}${s === D.corrente ? ` <span class="badge ok">questa</span>` : passata ? ` <span class="badge no">passata</span>` : ""}</span><span class="badge">${m.length} marche</span></div><div class="piccolo muto">${pronte} pronte al 100% · ${new Set(m.map(i => M(i, "rag_soc"))).size} clienti</div></div>`;
+  }).join("");
+  $("vista").querySelectorAll(".card.cl").forEach(el => el.onclick = () => vai("#sett-" + el.dataset.s.replace("/", "_")));
+}
+function vistaSettimana(arg) {
+  const s = (arg || "").replace("_", "/");
+  titolo("Sett " + s);
+  const m = D.marche.map((r, i) => i).filter(i => (M(i, "sett") || "senza") === s);
+  $("vista").innerHTML = `<button class="tasto sec" id="b-torna">‹ Tutte le settimane</button>` + listaPerRiferimento(m);
+  $("b-torna").onclick = () => history.back();
+  collegaMarche();
+}
+function listaPerRiferimento(indici) {
+  const per = new Map();
+  for (const i of indici) { const k = M(i, "rag_soc") + " · " + (M(i, "riferimento") || "SENZA RIFERIMENTO"); if (!per.has(k)) per.set(k, []); per.get(k).push(i); }
+  return [...per.keys()].sort().map(k => `<div class="sezione">${esc(k)}</div>` + per.get(k).map(elementoMarca).join("")).join("");
+}
+function collegaMarche() { $("vista").querySelectorAll(".card.cl[data-i]").forEach(el => el.onclick = () => vai("#marca-" + el.dataset.i)); }
+
+// ------------------------------------------------- cerca
+let ultimaRicerca = "";
+function trova(q) {
+  const parole = q.toUpperCase().split(/\s+/).filter(Boolean);
+  if (!parole.length) return [];
+  return D.marche.map((r, i) => i).filter(i => {
+    const t = [M(i, "marca"), M(i, "cliente"), M(i, "rag_soc"), M(i, "riferimento"), M(i, "nazione")].join(" ").toUpperCase();
+    return parole.every(p => t.includes(p));
+  });
+}
+function vistaCerca() {
+  titolo("Cerca");
+  ultimaLista = "cerca";
+  $("vista").innerHTML = `<div class="cerca-riga"><input id="q" type="search" placeholder="Marca, cliente o riferimento" value="${esc(ultimaRicerca)}" enterkeyhint="search"></div><div id="risultati"></div>`;
+  const disegna = () => {
+    ultimaRicerca = $("q").value;
+    const r = trova(ultimaRicerca);
+    if (!ultimaRicerca.trim()) { $("risultati").innerHTML = `<p class="muto">Scrivi una marca, un cliente o un pezzo del riferimento (più parole: tutte).</p>`; return; }
+    const k = conti(colliDelleMarche(r));
+    $("risultati").innerHTML = `<p class="muto">${r.length} marche · ${k.letto} colli letti su ${k.tot} · ${k.daleggere} da leggere</p>` +
+      (r.length ? `<button class="tasto verde" id="b-leggi-tutti">Leggi i barcode di queste ${r.length} marche</button>` : "") +
+      listaPerRiferimento(r.slice(0, 300)) + (r.length > 300 ? `<p class="muto">...e altre ${r.length - 300}: scrivi qualcosa in più.</p>` : "");
+    if (r.length) $("b-leggi-tutti").onclick = () => apriLettura({nome: "RICERCA: " + ultimaRicerca.trim(), marche: r});
+    collegaMarche();
+  };
+  let t = null;
+  $("q").addEventListener("input", () => { clearTimeout(t); t = setTimeout(disegna, 250); });
+  disegna();
+  if (!ultimaRicerca) $("q").focus();
+}
+
+// ------------------------------------------------- marca
+function vistaMarca(arg) {
+  const i = +arg;
+  if (!(i >= 0 && i < D.marche.length)) return vai("#settimane", true);
+  titolo("Marca " + M(i, "marca"));
+  const k = conti(colliDi[i]);
+  let h = `<button class="tasto sec" id="b-torna">‹ Indietro</button>
+    <div class="card ${M(i, "colore") === "R" ? "c0" : M(i, "colore") === "G" ? "c1" : ""}"><div class="t">${esc(M(i, "rag_soc"))}${M(i, "nazione") ? " - " + esc(M(i, "nazione")) : ""}</div><div>${esc(M(i, "riferimento"))}</div>
+    <dl><dt>Cliente</dt><dd>${esc(M(i, "cliente"))}</dd><dt>Settimana</dt><dd>${esc(M(i, "sett"))}${M(i, "subito") ? " · " + esc(M(i, "subito")) : ""}</dd>
+    <dt>Sett. di carico</dt><dd>${esc(M(i, "settimana_carico")) || "-"}</dd><dt>Sett. spedizione</dt><dd>${esc(M(i, "sett_spedizione")) || "-"}</dd>
+    <dt>Avanzamento</dt><dd>${esc(M(i, "avanzamento"))}%</dd>${M(i, "note_produzione") ? `<dt>Note produzione</dt><dd>${esc(M(i, "note_produzione"))}</dd>` : ""}</dl></div>
+    <h2>Da scrivere</h2>`;
+  for (const c of Object.keys(NOMI_CAMPI)) {
+    const mod = S.modifiche[M(i, "marca") + "|" + c];
+    const ora = mod ? `<b>da inviare:</b> ${esc(mod.dopo || "vuoto")} · prima ${esc(mod.prima || "vuoto")}` : (valoreDati(i, c) ? "adesso: " + esc(valoreDati(i, c)) : "adesso vuoto");
+    const v = valore(i, c);
+    if (CAMPI_DATA.includes(c)) {
+      const iso = /^\d\d\/\d\d\/\d{4}$/.test(v) ? v.slice(6) + "-" + v.slice(3, 5) + "-" + v.slice(0, 2) : "";
+      h += `<div class="campo"><label for="c-${c}">${NOMI_CAMPI[c]}</label><div class="ora">${ora}</div><div class="linea2"><input type="date" id="c-${c}" value="${iso}"><button class="tasto sec" style="margin:0;flex:0 0 auto;width:auto" data-vuota="${c}">Cancella</button></div></div>`;
+    } else if (c === "note") {
+      h += `<div class="campo"><label for="c-${c}">${NOMI_CAMPI[c]}</label><div class="ora">${ora}</div><textarea id="c-${c}">${esc(v)}</textarea></div>`;
+    } else {
+      h += `<div class="campo"><label for="c-${c}">${NOMI_CAMPI[c]}</label><div class="ora">${ora}</div><input id="c-${c}" value="${esc(v)}"></div>`;
+    }
+  }
+  h += `<button class="tasto" id="b-salva">Salva (va al PC con Invia)</button>
+    <h2>Colli</h2><p class="muto">${k.letto} letti su ${k.tot} · ${k.daleggere} da leggere · ${k.non90} non a 90</p>
+    ${k.tot ? `<button class="tasto verde" id="b-leggi">Leggi i barcode di questa marca</button>` : ""}
+    <div class="card">${colliDi[i].map(rigaCollo).join("") || `<p class="muto">Nessun collo.</p>`}</div>`;
+  $("vista").innerHTML = h;
+  $("b-torna").onclick = () => history.back();
+  if (k.tot) $("b-leggi").onclick = () => apriLettura({nome: "MARCA " + M(i, "marca") + " · " + M(i, "rag_soc"), marche: [i]});
+  $("vista").querySelectorAll("[data-vuota]").forEach(b => b.onclick = () => { $("c-" + b.dataset.vuota).value = ""; b.dataset.tolta = "1"; });
+  $("b-salva").onclick = () => {
+    let n = 0;
+    for (const c of Object.keys(NOMI_CAMPI)) {
+      let nuovo;
+      const el = $("c-" + c);
+      if (CAMPI_DATA.includes(c)) {
+        const v = el.value;
+        const vecchio = valore(i, c);
+        if (v) nuovo = v.slice(8, 10) + "/" + v.slice(5, 7) + "/" + v.slice(0, 4);
+        else nuovo = document.querySelector(`[data-vuota="${c}"]`).dataset.tolta ? "" : vecchio;   // data non scritta: resta com'era
+      } else nuovo = el.value.replace(/\r\n?/g, "\n").trim();
+      const chiave = M(i, "marca") + "|" + c, prima = valoreDati(i, c);
+      if (nuovo === valore(i, c)) continue;
+      if (nuovo === prima) delete S.modifiche[chiave];
+      else S.modifiche[chiave] = {marca: M(i, "marca"), campo: c, prima, dopo: nuovo, q: oraLocale()};
+      n++;
+    }
+    salvaStato();
+    messaggio(n ? "Salvato: " + n + (n === 1 ? " modifica da inviare al PC." : " modifiche da inviare al PC.") : "Niente da salvare: è tutto com'era.");
+    vistaMarca(arg);
+  };
+}
+function rigaCollo(ci, adesso) {
+  const c = D.colli[ci], q = lettoDove(ci), a = areaDi(ci);
+  let st;
+  if (!c[2]) st = `<span class="badge">senza barcode</span>`;
+  else if (q) st = `<span class="badge ok">✓ ${esc(scriviOra(q))}${a ? " · " + esc(a) : ""}</span>`;
+  else if (c[7]) st = `<span class="badge ar">da rileggere</span>`;
+  else st = c[4] ? `<span class="badge">da leggere</span>` : `<span class="badge no">non a 90</span>`;
+  return `<div class="collo ${q ? "letto" : ""} ${adesso ? "adesso" : ""}" data-ci="${ci}"><span class="n">${esc(c[1])}</span><span class="d">${esc(c[3])}</span>${st}<span class="b">${esc(c[2])} · marca ${esc(M(c[0], "marca"))}</span></div>`;
+}
+
+// ------------------------------------------------- barcode: cosa leggere
+function vistaBarcode() {
+  titolo("Barcode");
+  const daMandare = S.letture.length;
+  $("vista").innerHTML = `${lettura ? `<button class="tasto verde" id="b-continua">Continua: ${esc(lettura.nome)}</button>` : ""}
+    <h2>Cosa leggi?</h2>
+    <div class="card cl" id="b-cal"><div class="t">Un cliente del calendario</div><div class="piccolo muto">Apri il calendario e tocca una cella: tutti i colli delle sue marche.</div></div>
+    <div class="card cl" id="b-cer"><div class="t">Marche o riferimenti cercati</div><div class="piccolo muto">Cerca e poi "Leggi i barcode di queste marche".</div></div>
+    <div class="card cl" id="b-lib"><div class="t">Lettura libera</div><div class="piccolo muto">Va bene ogni collo del report: marche singole, carichi anticipati o in parte.</div></div>
+    <p class="muto">${daMandare ? daMandare + (daMandare === 1 ? " lettura" : " letture") + " da mandare al PC (Invia)." : "Nessuna lettura da mandare al PC."}</p>`;
+  if (lettura) $("b-continua").onclick = () => vai("#lettura");
+  $("b-cal").onclick = () => vai("#calendario");
+  $("b-cer").onclick = () => vai("#cerca");
+  $("b-lib").onclick = () => apriLettura({nome: "LETTURA LIBERA", marche: null});
+}
+
+// ------------------------------------------------- la lettura
+function apriLettura(cosa) {
+  const sessione = Date.now().toString(36);
+  lettura = {nome: cosa.nome, sessione, libera: !cosa.marche, colli: cosa.marche ? colliDelleMarche(cosa.marche).filter(i => D.colli[i][2]) : [], adesso: new Set(), esito: ["Pronto: avvia la fotocamera e inquadra il primo collo.", 0]};
+  vai("#lettura");
+}
+function vistaLettura() {
+  if (!lettura) return vai("#barcode", true);
+  titolo("Lettura barcode");
+  $("vista").innerHTML = `<div class="t" style="font-weight:800">${esc(lettura.nome)}</div>
+    <div class="conti"><div><b id="k-letti">0</b><span>letti</span></div><div><b id="k-dal">0</b><span>da leggere</span></div><div><b id="k-non90">0</b><span>non a 90</span></div></div>
+    <div class="cam" id="cam"><video id="video" playsinline muted></video><div class="mira"></div><button class="luce" id="b-luce" hidden>Luce</button></div>
+    <button class="tasto" id="b-cam">Avvia la fotocamera</button>
+    <div class="esito e0" id="esito"></div>
+    <input id="scritto" inputmode="numeric" autocomplete="off" placeholder="...o scrivi il barcode (o lo scanner) e premi Invio" enterkeyhint="done">
+    <div class="linea2"><button class="tasto rosso" id="b-fine">Fine lettura</button><button class="tasto sec" id="b-annulla">Annulla l'ultima</button></div>
+    <div class="card" id="elenco"></div>`;
+  $("b-cam").onclick = () => camera ? fermaCamera() : avviaCamera();
+  $("b-fine").onclick = fineLettura;
+  $("b-annulla").onclick = annullaUltima;
+  $("b-luce").onclick = cambiaLuce;
+  $("scritto").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); const v = e.target.value; e.target.value = ""; if (v.trim()) leggi(v, "a mano"); } });
+  aggiornaLettura();
+}
+function aggiornaLettura(ultimo) {
+  if (vistaAttuale !== "lettura") return;
+  const ind = lettura.libera ? [...new Set([...lettura.adesso].map(bc => perBarcode.get(bc)))] : lettura.colli;
+  const k = conti(ind);
+  $("k-letti").textContent = k.letto + (k.tot ? "/" + k.tot : "");
+  $("k-dal").textContent = k.daleggere;
+  $("k-non90").textContent = k.non90;
+  const [t, l] = lettura.esito;
+  $("esito").className = "esito e" + l;
+  $("esito").textContent = t;
+  const ordinati = lettura.libera ? ind.slice().reverse() : ind;
+  $("elenco").innerHTML = ordinati.length ? ordinati.map(i => rigaCollo(i, lettura.adesso.has(D.colli[i][2]))).join("") : `<p class="muto">Qui compaiono i colli letti.</p>`;
+  if (ultimo != null && !lettura.libera) $("elenco").querySelector(`[data-ci="${ultimo}"]`)?.scrollIntoView({block: "nearest"});
+}
+let ultimoCodice = "", ultimoQuando = 0;
+function leggi(grezzo, come) {
+  const t = Date.now();
+  const bc = normalizza(grezzo);
+  const chiave = bc || String(grezzo);
+  if (chiave === ultimoCodice && t - ultimoQuando < 2500) return;      // lo stesso collo ancora inquadrato
+  ultimoCodice = chiave; ultimoQuando = t;
+  if (!bc) return esito(`BARCODE NON TROVATO NEL REPORT:  ${String(grezzo).trim()}`, 3);
+  const ci = perBarcode.get(bc), c = D.colli[ci];
+  const chi = `marca ${M(c[0], "marca")}  collo ${c[1]}`;
+  if (!lettura.libera && !lettura.colli.includes(ci)) return esito(`NON È DI QUESTO CARICO:  ${chi} - ${c[3]}`, 3);
+  const q = lettoDove(ci);
+  if (q) { if (lettura.libera) lettura.adesso.add(bc); return esito(`GIÀ LETTO:  ${chi}  (${scriviOra(q)})`, 2, ci); }
+  S.letture.push({bc, q: oraLocale(), a: "", s: lettura.sessione});
+  lettura.adesso.add(bc);
+  salvaStato();
+  esito(`OK  ${chi} - ${c[3]}` + (c[4] ? "" : "   (nel database non è ancora a 90)"), c[4] ? 1 : 2, ci);
+}
+function esito(testo, livello, ci) {
+  lettura.esito = [testo, livello];
+  suono(livello);
+  const cam = $("cam");
+  if (cam) { cam.classList.remove("lampo", "errore"); void cam.offsetWidth; cam.classList.add(livello === 3 ? "errore" : "lampo"); setTimeout(() => cam.classList.remove("lampo", "errore"), 400); }
+  aggiornaLettura(ci);
+}
+function annullaUltima() {
+  const k = S.letture.map(l => l.s).lastIndexOf(lettura.sessione);
+  if (k < 0) return esito("Niente da annullare in questa lettura.", 0);
+  const l = S.letture.splice(k, 1)[0];
+  lettura.adesso.delete(l.bc);
+  salvaStato();
+  const c = D.colli[perBarcode.get(l.bc)];
+  esito(`Annullata la lettura di marca ${M(c[0], "marca")} collo ${c[1]}.`, 0);
+}
+function fineLettura() {
+  const senza = S.letture.filter(l => l.s === lettura.sessione && !l.a);
+  if (!senza.length) { fermaCamera(); lettura = null; return vai("#barcode"); }
+  finestra(`<h3>Fine lettura</h3><p>Hai letto ${senza.length} ${senza.length === 1 ? "collo" : "colli"}. In quale area di stoccaggio ${senza.length === 1 ? "lo metti" : "li metti"}?</p>
+    <input id="f-area" autocomplete="off" placeholder="Area di stoccaggio">
+    <div class="chips">${S.aree.slice(0, 8).map(a => `<button data-a="${esc(a)}">${esc(a)}</button>`).join("")}</div>
+    <button class="tasto" id="f-ok">Scrivi l'area</button><button class="tasto sec" id="f-senza">Chiudi senza area</button><button class="tasto sec" id="f-torna">Continua a leggere</button>`);
+  document.querySelectorAll(".finestra [data-a]").forEach(b => b.onclick = () => $("f-area").value = b.dataset.a);
+  const chiudi = area => {
+    senza.forEach(l => l.a = area);
+    if (area) S.aree = [area, ...S.aree.filter(a => a !== area)].slice(0, 12);
+    salvaStato();
+    chiudiFinestra();
+    fermaCamera();
+    lettura = null;
+    vai("#barcode");
+    messaggio(area ? `Fine lettura: ${senza.length} ${senza.length === 1 ? "collo messo" : "colli messi"} in ${area}. Ricordati di mandarli al PC (Invia).` : `Fine lettura: ${senza.length} ${senza.length === 1 ? "collo letto" : "colli letti"} senza area.`);
+  };
+  $("f-ok").onclick = () => { const a = $("f-area").value.trim(); if (a) chiudi(a); else $("f-area").focus(); };
+  $("f-senza").onclick = () => chiudi("");
+  $("f-torna").onclick = chiudiFinestra;
+  setTimeout(() => $("f-area")?.focus(), 50);
+}
+
+// ------------------------------------------------- fotocamera
+let camera = null, lettore = null, giro = 0, inCorso = false;
+async function avviaCamera() {
+  suono(-1);
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return esito("Qui la fotocamera non si può usare: apri la pagina dal suo indirizzo web con Chrome.", 3);
+  if (!("BarcodeDetector" in window)) return esito("Questo browser non legge i barcode: usa Chrome (o scrivi i barcode a mano).", 3);
+  try {
+    const formati = await BarcodeDetector.getSupportedFormats();
+    const voluti = ["itf", "code_128", "ean_13", "ean_8", "code_39", "upc_a", "codabar"].filter(f => formati.includes(f));
+    lettore = new BarcodeDetector({formats: voluti.length ? voluti : formati});
+    camera = await navigator.mediaDevices.getUserMedia({audio: false, video: {facingMode: {ideal: "environment"}, width: {ideal: 1920}, height: {ideal: 1080}}});
+  } catch (err) {
+    camera = null;
+    return esito(err && err.name === "NotAllowedError" ? "Permesso della fotocamera negato: in Chrome tocca l'icona a sinistra dell'indirizzo, Autorizzazioni, Fotocamera, Consenti." : "La fotocamera non si apre: " + (err && err.message || err), 3);
+  }
+  const v = $("video");
+  if (!v) return fermaCamera();
+  v.srcObject = camera;
+  await v.play().catch(() => {});
+  $("cam").style.display = "block";
+  $("b-cam").textContent = "Ferma la fotocamera";
+  const traccia = camera.getVideoTracks()[0];
+  const cap = traccia.getCapabilities ? traccia.getCapabilities() : {};
+  $("b-luce").hidden = !cap.torch;
+  if (cap.focusMode && cap.focusMode.includes("continuous")) traccia.applyConstraints({advanced: [{focusMode: "continuous"}]}).catch(() => {});
+  const mio = ++giro;
+  const ciclo = async () => {
+    if (mio !== giro || !camera) return;
+    if (!inCorso && v.readyState >= 2) {
+      inCorso = true;
+      try { const trovati = await lettore.detect(v); for (const t of trovati) leggi(t.rawValue, "fotocamera"); } catch (e) {}
+      inCorso = false;
+    }
+    setTimeout(ciclo, 90);
+  };
+  ciclo();
+}
+let luce = false;
+function cambiaLuce() {
+  if (!camera) return;
+  luce = !luce;
+  camera.getVideoTracks()[0].applyConstraints({advanced: [{torch: luce}]}).catch(() => {});
+}
+function fermaCamera() {
+  giro++;
+  if (camera) camera.getTracks().forEach(t => t.stop());
+  camera = null; luce = false;
+  const c = $("cam"); if (c) c.style.display = "none";
+  const b = $("b-cam"); if (b) b.textContent = "Avvia la fotocamera";
+}
+document.addEventListener("visibilitychange", () => { if (document.hidden) fermaCamera(); });
+let audio = null;
+function suono(livello) {
+  try {
+    if (!audio) audio = new (window.AudioContext || window.webkitAudioContext)();
+    if (livello < 0) return;
+    const note = livello === 3 ? [[220, 0, .18], [220, .24, .18]] : livello === 2 ? [[660, 0, .12], [520, .14, .12]] : livello === 1 ? [[1250, 0, .09]] : [];
+    for (const [f, da, lungo] of note) {
+      const o = audio.createOscillator(), g = audio.createGain();
+      o.frequency.value = f; o.type = "square"; g.gain.value = .08;
+      o.connect(g); g.connect(audio.destination);
+      o.start(audio.currentTime + da); o.stop(audio.currentTime + da + lungo);
+    }
+    if (navigator.vibrate) navigator.vibrate(livello === 3 ? [180, 80, 180] : livello === 2 ? [90, 60, 90] : livello === 1 ? 70 : 0);
+  } catch (e) {}
+}
+
+// ------------------------------------------------- invia al PC
+function contaDaInviare() {
+  const n = S.letture.length + Object.keys(S.modifiche).length;
+  const b = $("dainviare");
+  b.hidden = !n; b.textContent = n > 99 ? "99+" : n;
+}
+function vistaInvia() {
+  titolo("Invia al PC");
+  const mod = Object.values(S.modifiche), senzaArea = S.letture.filter(l => !l.a).length;
+  let h = `<h2>Da mandare al PC</h2>`;
+  if (!S.letture.length && !mod.length) h += `<p class="muto">Niente da mandare: letture e modifiche nuove compaiono qui.</p>`;
+  else {
+    h += `<div class="card"><div class="riga"><span>Letture dei barcode</span><span class="badge">${S.letture.length}</span></div>${senzaArea ? `<div class="piccolo" style="color:var(--arancio)">${senzaArea} senza area (manda lo stesso: l'area si scrive anche dopo nel report barcode)</div>` : ""}
+      <div class="riga" style="margin-top:6px"><span>Modifiche (date, note, spedizioniere)</span><span class="badge">${mod.length}</span></div>
+      ${mod.map(m => `<div class="piccolo muto">${esc(m.marca)} · ${esc(NOMI_CAMPI[m.campo])}: ${esc(m.prima || "vuoto")} → <b>${esc(m.dopo || "vuoto")}</b></div>`).join("")}</div>
+      <button class="tasto verde" id="b-invia">Invia al PC</button>
+      <p class="muto">Si apre la scelta delle app: scegli OneDrive e la cartella del telefono. Arrivano nei report al prossimo Aggiorna database.</p>`;
+  }
+  if (S.inviati.length) {
+    h += `<h2>Già mandati</h2><p class="muto">Restano qui finché il prossimo aggiornamento non li mette nei report.</p>` + S.inviati.map((b, k) => `<div class="card"><div class="riga"><span>${esc(scriviOra(b.q))}</span><span class="badge ${b.vecchio ? "ar" : ""}">${b.vecchio ? "non arrivati" : "in arrivo"}</span></div><div class="piccolo muto">${b.letture.length} letture · ${b.modifiche.length} modifiche${b.vecchio ? " · i dati caricati dopo non li hanno: rimanda, o togli se li hai sistemati al PC" : ""}</div>
+      <div class="linea2"><button class="tasto sec" data-rimanda="${k}">Rimanda</button><button class="tasto sec" data-togli="${k}">Togli</button></div></div>`).join("");
+  }
+  h += `<h2>Dati del PC</h2><p class="muto">${D ? "Caricati: " + esc(scriviOra(D.creato)) + " · " + D.marche.length + " marche, " + D.colli.length + " colli." : "Nessun dato caricato."} Dopo ogni Aggiorna database carica il nuovo DATI CELLULARE.json.</p>
+    <button class="tasto" id="b-carica">Aggiorna i dati</button>`;
+  $("vista").innerHTML = h;
+  $("b-carica").onclick = caricaFile;
+  if ($("b-invia")) $("b-invia").onclick = () => invia(S.letture, mod, true);
+  document.querySelectorAll("[data-rimanda]").forEach(b => b.onclick = () => { const x = S.inviati[+b.dataset.rimanda]; invia(x.letture, x.modifiche, false); });
+  document.querySelectorAll("[data-togli]").forEach(b => b.onclick = () => conferma("Togli questo invio dal telefono? Se non è arrivato nei report, quelle letture e modifiche si perdono.", () => { S.inviati.splice(+b.dataset.togli, 1); salvaStato(); vistaInvia(); }));
+}
+async function invia(letture, modifiche, nuovi) {
+  const adesso = oraLocale();
+  const contenuto = {tipo: "dal telefono", versione: 1, id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7), creato: adesso, dati_del: D ? D.creato : "",
+    letture: letture.map(l => ({barcode: l.bc, quando: l.q, area: l.a})),
+    modifiche: modifiche.map(m => ({marca: m.marca, campo: m.campo, prima: m.prima, dopo: m.dopo, quando: m.q}))};
+  const nome = "DAL TELEFONO " + adesso.slice(0, 10) + " " + adesso.slice(11, 19).replace(/:/g, ".") + ".txt";
+  const file = new File([JSON.stringify(contenuto, null, 1)], nome, {type: "text/plain"});
+  const fatto = () => {
+    if (nuovi) {
+      S.inviati.unshift({q: adesso, letture: S.letture.map(l => ({bc: l.bc, q: l.q, a: l.a})), modifiche: Object.values(S.modifiche)});
+      S.letture = []; S.modifiche = {};
+    }
+    salvaStato();
+    messaggio("Mandato: " + nome + ". Arriva nei report al prossimo Aggiorna database.");
+    vistaInvia();
+  };
+  if (navigator.canShare && navigator.canShare({files: [file]})) {
+    try { await navigator.share({files: [file], title: nome}); fatto(); }
+    catch (e) { if (e.name !== "AbortError") messaggio("Non riesco a mandare il file (" + e.name + ")."); }
+    return;
+  }
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(file); a.download = nome;
+  document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 3000);
+  messaggio("Il file " + nome + " è nei Download del telefono: spostalo nella cartella del telefono in OneDrive.");
+  fatto();
+}
+
+// ------------------------------------------------- finestre
+function finestra(html) {
+  chiudiFinestra();
+  const f = document.createElement("div");
+  f.className = "finestra"; f.id = "finestra";
+  f.innerHTML = `<div>${html}</div>`;
+  f.addEventListener("click", e => { if (e.target === f) chiudiFinestra(); });
+  document.body.appendChild(f);
+}
+function chiudiFinestra() { $("finestra")?.remove(); }
+function messaggio(t) { finestra(`<p style="font-weight:600">${esc(t)}</p><button class="tasto" id="f-ok">Ok</button>`); $("f-ok").onclick = chiudiFinestra; }
+function conferma(t, si) { finestra(`<p style="font-weight:600">${esc(t)}</p><button class="tasto rosso" id="f-si">Sì</button><button class="tasto sec" id="f-no">No</button>`); $("f-si").onclick = () => { chiudiFinestra(); si(); }; $("f-no").onclick = chiudiFinestra; }
+
+// solo per le prove automatiche: una lettura come se arrivasse dalla fotocamera
+window.__prova = {leggi: c => leggi(c, "prova"), stato: () => S, dati: () => D};
+
+// ------------------------------------------------- avvio
+(async () => {
+  caricaStato();
+  avviso();
+  contaDaInviare();
+  const t = await leggiDati();
+  if (t) { try { usaDati(t); } catch (e) { D = null; } }
+  mostra();
+})();
+}
+</script>
+</body>
+</html>
